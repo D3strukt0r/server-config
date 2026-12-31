@@ -489,6 +489,22 @@ After the initial Ansible run and Vault initialization:
    - MQTT (server: `mqtt://192.168.1.13:1883`, user: `homeassistant`)
    - Commission Matter/Thread devices via the HA mobile app
 
+### Blueprints
+
+[`blueprints/automation/`](blueprints/automation) holds our own automation blueprints. Materia does not deploy them; copy them into Home Assistant's configuration by hand, here the one for the IKEA BILRESA scroll wheel (E2490, Matter):
+
+```bash
+podman exec homeassistant mkdir -p /config/blueprints/automation/d3strukt0r
+podman cp blueprints/automation/ikea-bilresa-e2490-matter-smart-wheel.yaml \
+  homeassistant:/config/blueprints/automation/d3strukt0r/
+```
+
+Then reload the automations in Home Assistant (Developer tools > YAML).
+
+### Home Assistant OS on a Raspberry Pi
+
+With Home Assistant OS on a Raspberry Pi instead of this stack, the OpenThread Border Router add-on needs a serial device to start, even though the SLZB-MR4U is connected over the network ([home-assistant/addons#3620](https://github.com/home-assistant/addons/issues/3620)). Enabling the Pi's UART provides one: add `enable_uart=1` at the end of `config.txt` on the SD card's `boot` partition.
+
 ## Notes
 
 - **Vault seals on reboot.** After a server restart, you must SSH in and unseal Vault manually. Services keep running with the last-rendered secret files on disk.
